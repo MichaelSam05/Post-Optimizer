@@ -1,0 +1,12 @@
+Provider: Amazon's AWS
+Service: S3 Static Website Hosting
+Bucket Name: cpsc-436c
+Region: us-east-2
+
+Website URL:
+https://cpsc-436c.s3.us-east-2.amazonaws.com/hellocloud.html
+
+Verified:
+- Accessed from my browser on my local machine that set up the AWS s3 bucket
+- Accessed from a friend's browser to avoid the "works on my machine" issue
+- Page displays "Hello Cloud" on both machines
