@@ -28,7 +28,7 @@ Use AWS S3 Static Website Hosting to deploy a static site without EC2 or contain
 Adopted: S3 Static Website Hosting because it minimizes operational complexity and cost for a trivial static webpage.
 
 **Evidence link (commit/issue/experiment):**  
-Signed commit adding AWS deployment evidence and receipt (commit: TBD).
+Signed commit adding AWS deployment evidence and receipt (commit: 88dd073).
 
 **Unknowns + next test:**  
 Unclear how AWS protects websites from botnet attacks by malicious users that want to intentionally force individuals out of the free tier into to the paid tier. Learn about how AWS protects against such attacks.
