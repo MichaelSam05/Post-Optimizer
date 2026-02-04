@@ -72,7 +72,7 @@ Generated complete project proposal (social media image optimizer with quota-bas
 Accepted output. Proposal frames academic constraint (resource quota) as real problem (content creator workflow) while staying within free tier and satisfying all rubric dimensions.
 
 **Evidence link (commit/issue/experiment):**
-To be added
+bf68c76
 
 **Unknowns + next test:**
 Actual quota thresholds (30/45/50) may need revision during Week 3-4 testing. Will start implementation and see where system pushes back.
