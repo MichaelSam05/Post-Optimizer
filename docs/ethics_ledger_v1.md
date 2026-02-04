@@ -1,7 +1,7 @@
-# Ethics ledger v1
+# Ethics Ledger v1
 
 Use this ledger to record ethical concerns, affected parties, and mitigations.
 
-| Date | Decision | Impacted parties | Risk | Mitigation |
-| --- | --- | --- | --- | --- |
-| ... | ... | ... | ... | ... |
+| Date       | Decision                                                                      | Impacted parties                                                                                                       | Risk                                                                                                                                                                                                                                                    | Mitigation                                                                                                                                             |
+| ---------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-02-03 | Do not store, read or write EXIF metadata from any uploaded images from users | Users uploading images from sensitive locations (protests, conflict zones, private residences); journalists; activists | **Unintended harm:** Users may not realize location data is being removed and rely on it for organization/archival purposes. **Privacy violation:** If stripping fails silently, sensitive location data could leak to S3 storage or processed outputs. | Maybe prevent the uploading of images that don't have their metadata stripped already (but may come up with another solution to reduce user friction). |

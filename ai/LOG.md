@@ -54,3 +54,25 @@ N/A (lab documentation)
 
 **Unknowns + next test:**
 No unknowns just a very interesting lab to think about
+
+# GenAI Log – Week 5
+
+**Date:** 2026-02-03
+
+**Goal:**
+Brainstorm capstone project idea that satisfies rubric requirements (resource constraints, substantive tradeoffs, real-world relevance).
+
+**Prompt summary:**
+Provided course rubric, project categories, and constraints (Next.js familiarity, AWS free tier, no spending money). Discussed budget-constrained media pipeline, pivoted to social media image optimizer to add resume value.
+
+**Key output (1–2 lines):**
+Generated complete project proposal (social media image optimizer with quota-based degradation), claims documentation (CCT format), ethics ledger, and evidence plan.
+
+**Decision (adopted/rejected + why):**
+Accepted output. Proposal frames academic constraint (resource quota) as real problem (content creator workflow) while staying within free tier and satisfying all rubric dimensions.
+
+**Evidence link (commit/issue/experiment):**
+To be added
+
+**Unknowns + next test:**
+Actual quota thresholds (30/45/50) may need revision during Week 3-4 testing. Will start implementation and see where system pushes back.
