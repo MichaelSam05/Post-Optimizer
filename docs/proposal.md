@@ -2,7 +2,8 @@
 
 **Student:** Michael Sam  
 **Course:** CPSC 436c - Cloud Computing Capstone  
-**Date:** February 3, 2026
+**Date:** February 3, 2026  
+**Revised:** February 24, 2026 (addressing peer feedback)
 
 ---
 
@@ -150,6 +151,27 @@ If I can't explain these decisions to someone six months from now without lookin
 
 ---
 
+## Scope & Constraints
+
+### Project Scope (Single-User MVP)
+
+This is a **single-user MVP** with the demo user being me (the developer) for capstone evaluation purposes.
+
+**What this means:**
+
+- Total quota is 50 images/month system-wide (not per-user)
+- No authentication or user management
+- No multi-tenancy considerations in v1
+
+**Multi-user extension path:**
+
+- DynamoDB schema already supports per-user quota (partition key = `userId`)
+- If scaled to multiple users: quota would be 50 images/user/month, not 50 total
+- Would require adding authentication (Cognito) and user-specific S3 prefixes
+- **Not implementing in v1** to maintain focus on core learning (quota management and degradation)
+
+---
+
 ## Constraints and Trade-offs
 
 ### Primary Constraint: AWS Free Tier Economics
@@ -193,9 +215,11 @@ This isn't arbitrary. Real production systems face cost constraints, and cloud a
 
 **The decision (degradation tiers):**
 
-- Full processing (0-30 images): All 5 platforms, 90% JPEG quality
-- Reduced processing (30-45 images): 2 platforms only, 75% quality
-- Thumbnail only (45-50 images): Single preview, 60% quality
+| Mode          | Image Count | Platforms Generated | JPEG Quality | Specific Outputs                                                                                                     |
+| ------------- | ----------- | ------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Full**      | 0-30        | All 5 platforms     | 90%          | Instagram Post (1080x1080), Instagram Story (1080x1920), Twitter (1600x900), LinkedIn (1200x627), TikTok (1080x1920) |
+| **Reduced**   | 30-45       | 2 platforms only    | 75%          | Instagram Post (1080x1080), Twitter (1600x900)                                                                       |
+| **Thumbnail** | 45-50       | 1 preview           | 60%          | Single 400px-wide thumbnail                                                                                          |
 
 **What this costs:**
 
@@ -269,16 +293,19 @@ Upload 50 test images in sequence. Verify first 30 get full processing (5 output
 
 ### Claim 2: Platform-Specific Optimization
 
-**Clause:**  
-"Processed images meet platform requirements and are optimized for file size without visible quality loss."
+**Clause (Revised):**  
+"Processed images meet platform requirements and maintain JPEG quality ≥80% with SSIM score ≥0.90 compared to original."
 
 **Control:**  
-Sharp library configured per platform with exact dimensions. Automated tests verify output dimensions, format, and file size.
+Sharp library configured per platform with exact dimensions. JPEG quality set to 80-90% depending on degradation mode. Automated tests verify output dimensions, format, file size, and SSIM score.
 
 **Test:**
 
-- **Automated:** Jest tests verify each output matches specifications (1080x1080 for Instagram, 1600x900 for Twitter, etc.)
-- **Manual validation:** Upload generated images to each actual platform to verify acceptance.
+- **Automated:** Jest tests verify each output matches specifications (1080x1080 for Instagram, 1600x900 for Twitter, etc.) and SSIM ≥0.90
+- **Manual validation:** Upload generated images to each actual platform to verify acceptance
+- **Visual inspection:** View outputs at 100% zoom on mobile device to check for compression artifacts
+
+**Note:** SSIM threshold of 0.90 is preliminary and will be validated empirically during Week 2 testing.
 
 ---
 
@@ -293,12 +320,32 @@ Quota hardcoded at 50 images/month. AWS free tier provides: 1M Lambda requests, 
 **Test:**  
 Process 50 images over one month. Check AWS billing dashboard at month-end. Verify total cost = $0.00. Verify no usage-based charges for Lambda, S3, or DynamoDB.
 
+---
+
 ## Technology Stack
 
-**Frontend:** Next.js 14 (App Router), Tailwind CSS  
+**Frontend:** Next.js 15.x (latest stable, App Router), Tailwind CSS  
 **Backend:** AWS Lambda (Node.js 18.x), S3, DynamoDB, CloudWatch  
 **Image Processing:** Sharp library (high-performance, native Node.js)  
 **Infrastructure as Code:** AWS CLI + manual console
+
+### Technology Justifications
+
+**Why DynamoDB over RDS:**
+
+1. **Simple key-value use case:** Only tracking `userId` + `month` → `processedCount`, no relationships needed
+2. **Better free tier:** 25GB storage vs 20GB for RDS
+3. **Faster single-record lookups:** No query planning overhead for simple gets
+4. **No server management:** Fully serverless, no capacity planning
+
+If this project required analytics across users or complex queries (e.g., "which users uploaded the most in Q1?"), RDS might be reconsidered. For quota tracking, DynamoDB is simpler and cheaper.
+
+**Why Next.js 15.x:**
+
+- Latest stable version with security patches (avoiding known vulnerabilities in v14)
+- App Router for file-based routing
+- Built-in API routes for upload/download endpoints
+- React Server Components for performance
 
 ---
 
@@ -308,5 +355,19 @@ Process 50 images over one month. Check AWS billing dashboard at month-end. Veri
 2. **Platform selection:** Should users choose which platforms they need, or always generate all 5?
 3. **Degradation transparency:** Should reduced-quality images have visible watermarks/badges?
 4. **Failure handling:** If Lambda times out mid-processing, does quota counter increment?
+5. **SSIM threshold:** Is 0.90 achievable at 80% JPEG quality, or do I need to adjust?
 
-These questions will be answered gradually through implementation and documented in `DECISIONS.md`.
+These questions will be answered through implementation and documented in `DECISIONS.md`.
+
+---
+
+## Revision History
+
+**v1.0 - 2026-02-03:** Initial proposal  
+**v1.1 - 2026-02-24:** Addressed peer feedback
+
+- Added concrete processing mode specifications table
+- Revised Claim 2 to use measurable SSIM metric (≥0.90)
+- Added DynamoDB vs RDS justification
+- Added explicit single-user MVP scope section
+- Updated to Next.js 15.x for security
