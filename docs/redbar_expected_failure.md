@@ -2,8 +2,8 @@
 
 # Red-Bar Expected Failure: Quota Degradation Test
 
-**Date:** 2026-02-15  
-**Test File:** `tests/redbar/test_quota_degradation.test.js`  
+**Date:** 2026-03-04
+**Test File:** `tests/redbar/quota.test.js`  
 **Claim:** Claim 1 - Resource-Constrained Degradation
 
 ---
@@ -86,4 +86,4 @@ Tests: 4 passed, 4 total
 
 ---
 
-**Commit hash (red-bar state):** [To be added after committing test]
+**Commit hash (red-bar state):** 7497c6c
