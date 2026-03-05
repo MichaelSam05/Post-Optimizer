@@ -17,6 +17,15 @@
 			"output": "https://cpsc-436c.s3.us-east-2.amazonaws.com/hellocloud.html",
 			"timestamp": "2026-01-09T15:59:26-08:00",
 			"commit": "88dd073"
+		},
+		{
+			"id": "evidence-003",
+			"claim": "Claim 1: Resource-Constrained Degradation - Quota checking enforces degradation modes",
+			"enforcement_point": "lambda/platformImageProcessor/lib/quota-check.js - checkQuotaAndSelectMode() function",
+			"command": "npm run test tests/redbar/quota.test.js",
+			"output": "FAIL - see evidence/redbar_fails",
+			"timestamp": "2026-03-04T20:15:45-08:00",
+			"commit": "7497c6c"
 		}
 	]
 }
