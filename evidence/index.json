@@ -1,22 +1,22 @@
 {
-  "evidence": [
-    {
-      "id": "evidence-001",
-      "claim": "Repo integrity is signed",
-      "enforcement_point": "git commit signing",
-      "command": "git log --show-signature -1",
-      "output": "Good signature",
-      "timestamp": "2026-01-11T02:32:52-08:00",
-      "commit": "22860f2"
-    },
-    {   
-      "id": "evidence-002",
-      "claim": "Hello Cloud deployed to AWS",
-      "enforcement_point": "AWS S3 static website endpoint",
-      "command": "AWS Console upload to S3 static website bucket",
-      "output": "https://cpsc-436c.s3.us-east-2.amazonaws.com/hellocloud.html",
-      "timestamp": "2026-01-09T15:59:26-08:00",
-      "commit": "88dd073"
-    }
-  ]
+	"evidence": [
+		{
+			"id": "evidence-001",
+			"claim": "Repo integrity is signed",
+			"enforcement_point": "git commit signing",
+			"command": "git log --show-signature -1",
+			"output": "Good signature",
+			"timestamp": "2026-01-11T02:32:52-08:00",
+			"commit": "22860f2"
+		},
+		{
+			"id": "evidence-002",
+			"claim": "Hello Cloud deployed to AWS",
+			"enforcement_point": "AWS S3 static website endpoint",
+			"command": "AWS Console upload to S3 static website bucket",
+			"output": "https://cpsc-436c.s3.us-east-2.amazonaws.com/hellocloud.html",
+			"timestamp": "2026-01-09T15:59:26-08:00",
+			"commit": "88dd073"
+		}
+	]
 }
