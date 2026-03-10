@@ -76,3 +76,25 @@ bf68c76
 
 **Unknowns + next test:**
 Actual quota thresholds (30/45/50) may need revision during Week 3-4 testing. Will start implementation and see where system pushes back.
+
+# GenAI Log – Week 9
+
+**Date:** 2026-03-08
+
+**Goal:**
+Create implementation timeline and learning roadmap for cloud capstone project.
+
+**Prompt summary:**
+Requested week-by-week breakdown for building the social media image optimizer, accounting for being new to AWS. Discussed learning sequence (Sharp locally → S3 uploads → Lambda triggers → image processing → DynamoDB quota → evidence collection) and asked for resource recommendations.
+
+**Key output (1–2 lines):**
+Generated 6-week timeline breaking project into incremental steps: Week 1 (local Next.js + Sharp testing), Week 2 (S3 uploads), Week 3 (Lambda triggers), Week 4 (image processing), Week 5 (quota tracking), Week 6 (evidence collection). Emphasized learning tools locally before adding AWS complexity.
+
+**Decision (adopted/rejected + why):**
+Accepted with minor tweaks. Timeline breaks down intimidating cloud project into manageable weekly goals and prioritizes foundational learning (Sharp, Next.js) before tackling AWS services. Makes the project feel doable instead of overwhelming.
+
+**Evidence link (commit/issue/experiment):**
+N/A
+
+**Unknowns + next test:**
+Uncertain if 6-week timeline is realistic for AWS learning curve.
