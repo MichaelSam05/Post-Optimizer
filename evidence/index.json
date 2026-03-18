@@ -26,6 +26,15 @@
 			"output": "FAIL - see evidence/redbar_fails",
 			"timestamp": "2026-03-04T20:15:45-08:00",
 			"commit": "7497c6c"
+		},
+		{
+			"id": "evidence-004",
+			"claim": "Successful image upload to S3 using pre-signed URL",
+			"enforcement_point": "upload route has line fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })",
+			"command": "npm run dev then upload an image file through the UI",
+			"output": "https://image-media-optimizer.s3.us-east-2.amazonaws.com/ce1587cf-e0d6-4203-a72c-b6d860912775-TestS3UploadImage.jpg",
+			"timestamp": "March 17, 2026, 21:28:51 (UTC-07:00)",
+			"commit": "TBD"
 		}
 	]
 }
