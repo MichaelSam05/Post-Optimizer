@@ -206,7 +206,7 @@ export default function UploadPage() {
 			const { allExist, existingKeys } = await res.json();
 			console.log(`allExist = ${allExist}:`);
 			if (allExist) {
-				return existingKeys; // All processed images are ready!
+				return existingKeys;
 			}
 
 			// Wait 2 seconds before trying again
@@ -260,59 +260,144 @@ export default function UploadPage() {
 	});
 
 	return (
-		<div className="space-y-6">
-			<Card
-				className="border-2 border-dashed transition-colors duration-200 w-full h-64"
-				{...getRootProps()}
-			>
-				<CardContent className="flex flex-col items-center justify-center h-full">
-					<input {...getInputProps()} />
-					{isDragActive ? (
-						<p>Drop the files here...</p>
-					) : (
-						<div className="flex flex-col items-center gap-y-3">
-							<p>Drag 'n' drop an image, or click to select</p>
-							<Button>Select Files</Button>
-						</div>
-					)}
-				</CardContent>
-			</Card>
-
-			{/* Display uploaded files and their processed images */}
-			<div className="space-y-4">
-				{files.map((f) => (
-					<Card key={f.id} className="p-4">
-						<div className="space-y-2">
-							<p className="font-medium">{f.file.name}</p>
-
-							{f.isUploading && (
-								<p className="text-sm text-gray-500">Uploading...</p>
-							)}
-							{f.isProcessing && (
-								<p className="text-sm text-gray-500">Processing images...</p>
-							)}
-							{f.error && <p className="text-sm text-red-500">Upload failed</p>}
-
-							{f.processedImages.length > 0 && (
-								<div className="space-y-2">
-									<p className="text-sm font-medium">Download:</p>
-									<div className="flex flex-wrap gap-2">
-										{f.processedImages.map((img) => (
-											<a
-												key={img.platform}
-												href={img.url}
-												download
-												className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
-											>
-												{img.platform}
-											</a>
-										))}
-									</div>
+		<div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-50">
+			<div className="w-full max-w-2xl space-y-6">
+				<Card
+					className="border-2 border-dashed border-gray-300 hover:border-gray-400 transition-colors duration-200 cursor-pointer"
+					{...getRootProps()}
+				>
+					<CardContent className="flex flex-col items-center justify-center h-64">
+						<input {...getInputProps()} />
+						{isDragActive ? (
+							<div className="text-center">
+								<p className="text-lg font-medium text-gray-600">
+									Drop the file here...
+								</p>
+							</div>
+						) : (
+							<div className="flex flex-col items-center gap-y-4">
+								<svg
+									className="w-12 h-12 text-gray-400"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+									xmlns="http://www.w3.org/2000/svg"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										strokeWidth={2}
+										d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+									/>
+								</svg>
+								<div className="text-center">
+									<p className="text-lg font-medium text-gray-700">
+										Drag 'n' drop an image, or click to select
+									</p>
+									<p className="text-sm text-gray-500 mt-1">
+										Supports JPG, PNG (Max 10MB)
+									</p>
 								</div>
-							)}
-						</div>
-					</Card>
-				))}
+								<Button type="button" variant="default">
+									Select Files
+								</Button>
+							</div>
+						)}
+					</CardContent>
+				</Card>
+
+				{/* Display uploaded files and their processed images */}
+				{files.length > 0 && (
+					<div className="space-y-4">
+						<h2 className="text-lg font-semibold text-gray-900">
+							Uploaded Files
+						</h2>
+						{files.map((f) => (
+							<Card key={f.id} className="p-4">
+								<div className="space-y-3">
+									<div className="flex items-center justify-between">
+										<p className="font-medium text-gray-900">{f.file.name}</p>
+										<p className="text-sm text-gray-500">
+											{(f.file.size / 1024 / 1024).toFixed(2)} MB
+										</p>
+									</div>
+
+									{f.isUploading && (
+										<div className="space-y-1">
+											<p className="text-sm text-blue-600">Uploading...</p>
+											<div className="w-full bg-gray-200 rounded-full h-2">
+												<div className="bg-blue-600 h-2 rounded-full animate-pulse" />
+											</div>
+										</div>
+									)}
+
+									{f.isProcessing && (
+										<div className="space-y-1">
+											<p className="text-sm text-yellow-600">
+												Processing images for social platforms...
+											</p>
+											<p className="text-xs text-gray-500">
+												This may take up to 2 minutes
+											</p>
+											<div className="w-full bg-gray-200 rounded-full h-2">
+												<div className="bg-yellow-600 h-2 rounded-full animate-pulse w-2/3" />
+											</div>
+										</div>
+									)}
+
+									{f.error && (
+										<div className="p-3 bg-red-50 border border-red-200 rounded-md">
+											<p className="text-sm text-red-600">
+												Upload failed. Please try again.
+											</p>
+										</div>
+									)}
+
+									{f.processedImages.length > 0 && (
+										<div className="space-y-2 pt-2">
+											<p className="text-sm font-medium text-gray-700">
+												Download optimized images:
+											</p>
+											<div className="flex flex-wrap gap-2">
+												{f.processedImages.map((img) => (
+													<Button
+														key={img.platform}
+														asChild
+														variant="default"
+														size="sm"
+														className="bg-blue-600 hover:bg-blue-700"
+													>
+														<a
+															href={img.url}
+															download
+															className="flex items-center gap-2"
+														>
+															<svg
+																className="w-4 h-4"
+																fill="none"
+																stroke="currentColor"
+																viewBox="0 0 24 24"
+																xmlns="http://www.w3.org/2000/svg"
+															>
+																<path
+																	strokeLinecap="round"
+																	strokeLinejoin="round"
+																	strokeWidth={2}
+																	d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+																/>
+															</svg>
+															{img.platform}
+														</a>
+													</Button>
+												))}
+											</div>
+										</div>
+									)}
+								</div>
+							</Card>
+						))}
+					</div>
+				)}
 			</div>
 		</div>
 	);
