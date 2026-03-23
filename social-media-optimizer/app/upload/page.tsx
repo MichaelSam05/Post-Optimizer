@@ -1,5 +1,5 @@
 "use client";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useDropzone, FileRejection } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,9 +20,87 @@ type FileState = {
 	error: boolean;
 	s3Key?: string;
 };
-
+// Helper type for serialized files (without the File object)
+type SerializedFileState = {
+	id: string;
+	fileName: string;
+	fileSize: number;
+	fileType: string;
+	isUploading: boolean;
+	isProcessing: boolean;
+	processedImages: ProcessedImage[];
+	error: boolean;
+	s3Key?: string;
+};
 export default function UploadPage() {
 	const [files, setFiles] = useState<FileState[]>([]);
+
+	// Load files from sessionStorage when component mounts
+	useEffect(() => {
+		try {
+			const savedFiles = sessionStorage.getItem("uploadedFiles");
+			if (savedFiles) {
+				const parsed: SerializedFileState[] = JSON.parse(savedFiles);
+
+				// Convert serialized files back to FileState objects
+				// Note: We can't restore the actual File object, but we can create a placeholder
+				const restoredFiles: FileState[] = parsed.map((serialized) => ({
+					id: serialized.id,
+					// Create a mock File object with the saved metadata
+					file: new File([], serialized.fileName, {
+						type: serialized.fileType,
+					}),
+					isUploading: false, // Reset uploading state on refresh
+					isProcessing: serialized.isProcessing,
+					processedImages: serialized.processedImages,
+					error: serialized.error,
+					s3Key: serialized.s3Key,
+				}));
+
+				setFiles(restoredFiles);
+				console.log(
+					"Restored uploads from sessionStorage:",
+					restoredFiles.length,
+				);
+			}
+		} catch (error) {
+			console.error("Failed to load files from sessionStorage:", error);
+		}
+	}, []); // Empty dependency array = runs once on mount
+
+	// Save files to sessionStorage whenever they change
+	useEffect(() => {
+		if (files.length > 0) {
+			// Convert FileState to serializable format
+			const serializableFiles: SerializedFileState[] = files.map((f) => ({
+				id: f.id,
+				fileName: f.file.name,
+				fileSize: f.file.size,
+				fileType: f.file.type,
+				isUploading: f.isUploading,
+				isProcessing: f.isProcessing,
+				processedImages: f.processedImages,
+				error: f.error,
+				s3Key: f.s3Key,
+			}));
+
+			sessionStorage.setItem(
+				"uploadedFiles",
+				JSON.stringify(serializableFiles),
+			);
+			console.log("Saved uploads to sessionStorage:", files.length);
+		} else {
+			// Clear sessionStorage when no files
+			sessionStorage.removeItem("uploadedFiles");
+		}
+	}, [files]); // Runs whenever 'files' state changes
+
+	// Optional: Add a function to clear all history
+	const clearHistory = useCallback(() => {
+		setFiles([]);
+		sessionStorage.removeItem("uploadedFiles");
+		toast.success("Upload history cleared");
+	}, []);
 
 	const uploadFile = async (file: File) => {
 		const fileId = uuidv4();
