@@ -1,30 +1,46 @@
 "use client";
-import { FileRejection, useDropzone } from "react-dropzone";
 import { useState, useCallback } from "react";
+import { useDropzone, FileRejection } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 
+type ProcessedImage = {
+	platform: string;
+	url: string;
+};
+
+type FileState = {
+	id: string;
+	file: File;
+	isUploading: boolean;
+	isProcessing: boolean;
+	processedImages: ProcessedImage[];
+	error: boolean;
+	s3Key?: string;
+};
+
 export default function UploadPage() {
-	const [files, setFiles] = useState<
-		Array<{
-			id: string; // unique identifier for the file
-			file: File; // the actual file object
-			progress: number; // upload progress
-			isUploading: boolean; // whether the file is currently being uploaded
-			key?: string; // S3 key for the uploaded file, if available
-			isDeleting: boolean; // whether the file is currently being deleted
-			error: boolean; // whether there was an error during upload or delete
-		}>
-	>([]);
+	const [files, setFiles] = useState<FileState[]>([]);
+
 	const uploadFile = async (file: File) => {
-		setFiles((prevFiles) =>
-			prevFiles.map((f) =>
-				f.file === file ? { ...f, isUploading: true, error: false } : f,
-			),
-		);
+		const fileId = uuidv4();
+
+		setFiles((prev) => [
+			...prev,
+			{
+				id: fileId,
+				file,
+				isUploading: true,
+				isProcessing: false,
+				processedImages: [],
+				error: false,
+			},
+		]);
+
 		try {
+			// 1. Get presigned upload URL
 			const res = await fetch("/api/s3-upload", {
 				method: "POST",
 				body: JSON.stringify({
@@ -33,42 +49,111 @@ export default function UploadPage() {
 				}),
 			});
 
-			const { uploadUrl } = await res.json();
-			console.log("Received upload URL:", uploadUrl);
-			//Upload to file to S3 using the pre-signed URL
+			const { uploadUrl, key } = await res.json();
+
+			// 2. Upload to S3
 			await fetch(uploadUrl, {
 				method: "PUT",
 				body: file,
 				headers: { "Content-Type": file.type },
 			});
-			toast.success("File uploaded successfully.");
+
+			// 3. Update state: uploaded, now processing
+			setFiles((prev) =>
+				prev.map((f) =>
+					f.id === fileId
+						? { ...f, isUploading: false, isProcessing: true, s3Key: key }
+						: f,
+				),
+			);
+
+			toast.success("Upload complete! Processing...");
+
+			// 4. Poll for processed images
+			const processedImages = await pollForProcessedImages(key);
+
+			// 5. Generate download URLs
+			const downloadUrls = await generateDownloadUrls(processedImages);
+
+			// 6. Update state with download URLs
+			setFiles((prev) =>
+				prev.map((f) =>
+					f.id === fileId
+						? { ...f, isProcessing: false, processedImages: downloadUrls }
+						: f,
+				),
+			);
+
+			toast.success("Processing complete!");
 		} catch (error) {
-			setFiles((prevFiles) =>
-				prevFiles.map((f) =>
-					f.file === file
-						? { ...f, isUploading: false, error: true, progress: 0 }
+			console.error("Upload error:", error);
+			toast.error("Upload failed");
+
+			setFiles((prev) =>
+				prev.map((f) =>
+					f.id === fileId
+						? { ...f, isUploading: false, isProcessing: false, error: true }
 						: f,
 				),
 			);
 		}
 	};
-	// Called on successful file input
+
+	const pollForProcessedImages = async (
+		originalKey: string,
+	): Promise<string[]> => {
+		const platforms = [
+			"instagram-post",
+			"instagram-story",
+			"X-post",
+			"linkedin-post",
+			"tiktok",
+		];
+
+		const maxAttempts = 60; // 60 attempts × 2 seconds = 120 seconds max
+		let attempts = 0;
+
+		while (attempts < maxAttempts) {
+			attempts++;
+
+			// Check if all processed images exist
+			const res = await fetch("/api/check-processed", {
+				method: "POST",
+				body: JSON.stringify({
+					originalKey,
+					platforms,
+				}),
+			});
+
+			const { allExist, existingKeys } = await res.json();
+			console.log(`allExist = ${allExist}:`);
+			if (allExist) {
+				return existingKeys; // All processed images are ready!
+			}
+
+			// Wait 2 seconds before trying again
+			await new Promise((resolve) => setTimeout(resolve, 2000));
+		}
+
+		throw new Error("Processing timeout - images not ready after 2 Mins");
+	};
+
+	const generateDownloadUrls = async (
+		keys: string[],
+	): Promise<ProcessedImage[]> => {
+		const res = await fetch("/api/generate-download-urls", {
+			method: "POST",
+			body: JSON.stringify({ keys }),
+		});
+
+		const { urls } = await res.json();
+		return urls; // Array of { platform, url }
+	};
+
 	const onDrop = useCallback((acceptedFiles: File[]) => {
-		setFiles((prevFiles) => [
-			...prevFiles,
-			...acceptedFiles.map((file) => ({
-				id: uuidv4(),
-				file: file,
-				progress: 0,
-				isUploading: false,
-				isDeleting: false,
-				error: false,
-			})),
-		]);
 		acceptedFiles.forEach(uploadFile);
 	}, []);
 
-	// Called if invalid file input
 	const onDropRejected = useCallback((rejectedFiles: FileRejection[]) => {
 		if (rejectedFiles.length > 0) {
 			const tooManyFiles = rejectedFiles.find(
@@ -81,37 +166,76 @@ export default function UploadPage() {
 				toast.error("You can only upload one file at a time.");
 			}
 			if (fileTooLarge) {
-				toast.error("File size exceeds 5MB limit.");
+				toast.error("File size exceeds 10MB limit.");
 			}
 		}
 	}, []);
-	// TODO: adjust callback to handle > 1 file and > 5MB files
+
 	const { getRootProps, getInputProps, isDragActive } = useDropzone({
 		onDrop,
 		onDropRejected,
 		maxFiles: 1,
-		maxSize: 5 * 1024 * 1024, // 5MB
+		maxSize: 10 * 1024 * 1024, // 10MB
 		accept: {
 			"image/*": [".jpeg", ".jpg", ".png"],
 		},
 	});
 
 	return (
-		<Card
-			className="relative-boarder-2 border-dashed transition-colors duriation-200 ease-in-out w-full h-64"
-			{...getRootProps()}
-		>
-			<CardContent className="flex flex-col items-center justify-center h-full w-full">
-				<input {...getInputProps()} />
-				{isDragActive ? (
-					<p>Drop the files here ...</p>
-				) : (
-					<div className="flex flex-col items-center justify-center h-full w-full gap-y-3">
-						<p>Drag 'n' drop some files here, or click to select files</p>
-						<Button>Select Files</Button>
-					</div>
-				)}
-			</CardContent>
-		</Card>
+		<div className="space-y-6">
+			<Card
+				className="border-2 border-dashed transition-colors duration-200 w-full h-64"
+				{...getRootProps()}
+			>
+				<CardContent className="flex flex-col items-center justify-center h-full">
+					<input {...getInputProps()} />
+					{isDragActive ? (
+						<p>Drop the files here...</p>
+					) : (
+						<div className="flex flex-col items-center gap-y-3">
+							<p>Drag 'n' drop an image, or click to select</p>
+							<Button>Select Files</Button>
+						</div>
+					)}
+				</CardContent>
+			</Card>
+
+			{/* Display uploaded files and their processed images */}
+			<div className="space-y-4">
+				{files.map((f) => (
+					<Card key={f.id} className="p-4">
+						<div className="space-y-2">
+							<p className="font-medium">{f.file.name}</p>
+
+							{f.isUploading && (
+								<p className="text-sm text-gray-500">Uploading...</p>
+							)}
+							{f.isProcessing && (
+								<p className="text-sm text-gray-500">Processing images...</p>
+							)}
+							{f.error && <p className="text-sm text-red-500">Upload failed</p>}
+
+							{f.processedImages.length > 0 && (
+								<div className="space-y-2">
+									<p className="text-sm font-medium">Download:</p>
+									<div className="flex flex-wrap gap-2">
+										{f.processedImages.map((img) => (
+											<a
+												key={img.platform}
+												href={img.url}
+												download
+												className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-sm"
+											>
+												{img.platform}
+											</a>
+										))}
+									</div>
+								</div>
+							)}
+						</div>
+					</Card>
+				))}
+			</div>
+		</div>
 	);
 }
