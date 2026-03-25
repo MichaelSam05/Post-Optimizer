@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { S3Client, HeadObjectCommand } from "@aws-sdk/client-s3";
-
+import { checkQuotaAndSelectMode } from "@/lambda/platformImageProcessor/lib/quota-check";
 // Initlaize the s3 client
 const s3Client = new S3Client({
 	region: process.env.AWS_REGION,
@@ -9,6 +9,32 @@ const s3Client = new S3Client({
 		secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
 	},
 });
+
+export async function GET() {
+	let platforms: string[] = [];
+	let mode;
+	try {
+		mode = await checkQuotaAndSelectMode("test-user", "2026-03");
+	} catch (error) {
+		return NextResponse.json({ error: "db error" }, { status: 500 });
+	}
+
+	if (mode === "FULL") {
+		platforms = [
+			"instagram-post",
+			"instagram-story",
+			"X-post",
+			"linkedin-post",
+			"tiktok",
+		];
+	} else if (mode === "REDUCED") {
+		platforms = ["instagram-post", "X-post"];
+	} else if (mode === "THUMBNAIL") {
+		platforms = ["thumbnail"];
+	}
+
+	return NextResponse.json(platforms);
+}
 
 // POST route that returns the image keys that have been uploaded to the processed s3 bucket
 export async function POST(request: NextRequest) {

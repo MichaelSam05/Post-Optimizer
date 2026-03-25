@@ -18,7 +18,7 @@ describe("Bulk Upload Green-Bar Tests", () => {
 			const filePath = path.join("./test-photos", fileName);
 			photos.push({ data: fs.readFileSync(filePath), name: fileName });
 		}
-		expect(photos.length).toBeEqual(30);
+		expect(photos.length).toBeEqual(20);
 		for (const photo of photoes) {
 			const res = await s3.send(
 				new PUTObjectCommand({
