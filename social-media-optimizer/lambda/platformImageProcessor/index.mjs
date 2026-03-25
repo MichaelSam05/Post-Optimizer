@@ -123,7 +123,7 @@ function getImageSizes(mode) {
 		case "REDUCED":
 			return [
 				{ name: "instagram-post", width: 1080, height: 1080, quality: 75 },
-				{ name: "twitter-post", width: 1600, height: 900, quality: 75 },
+				{ name: "X-post", width: 1600, height: 900, quality: 75 },
 			];
 		case "THUMBNAIL":
 			return [{ name: "thumbnail", width: 400, height: 400, quality: 60 }];

@@ -1,4 +1,13 @@
-//TODO: Implement the below function
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { GetCommand } from "@aws-sdk/lib-dynamodb";
+const dynamoClient = new DynamoDBClient({
+	region: process.env.AWS_REGION,
+	credentials: {
+		accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
+		secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+	},
+});
+
 /**
  * Checks quota and determines processing mode
  * @param {string} userId - User identifier
@@ -6,13 +15,18 @@
  * @param {number} currentCount - Current processed image count
  * @returns {object} - { mode, allowed, platformCount, quality, message }
  */
-async function checkQuotaAndSelectMode(
-	userId: string,
-	month: string,
-	currentCount: number,
-) {
-	const quota = currentCount;
-	// Simulate fetching quota from DynamoDB
+export async function checkQuotaAndSelectMode(userId: string, month: string) {
+	const response = await dynamoClient.send(
+		new GetCommand({
+			TableName: process.env.QUOTA_TABLE_NAME!,
+			Key: {
+				userID: userId,
+				month: month,
+			},
+		}),
+	);
+
+	const quota = response.Item?.processCount || 0;
 
 	switch (true) {
 		case quota < 30:
@@ -25,5 +39,3 @@ async function checkQuotaAndSelectMode(
 			return "REJECT";
 	}
 }
-
-module.exports = { checkQuotaAndSelectMode };

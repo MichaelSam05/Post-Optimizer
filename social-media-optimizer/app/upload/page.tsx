@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
-
+import { checkQuotaAndSelectMode } from "@/lambda/platformImageProcessor/lib/quota-check";
 type ProcessedImage = {
 	platform: string;
 	url: string;
@@ -180,13 +180,30 @@ export default function UploadPage() {
 	const pollForProcessedImages = async (
 		originalKey: string,
 	): Promise<string[]> => {
-		const platforms = [
-			"instagram-post",
-			"instagram-story",
-			"X-post",
-			"linkedin-post",
-			"tiktok",
-		];
+		let platforms: string[] = [];
+		let mode;
+		try {
+			// getting error fix it
+			mode = await checkQuotaAndSelectMode("test-user", "2026-03");
+		} catch (error) {
+			throw new Error("db error");
+		}
+
+		if (mode === "FULL") {
+			platforms = [
+				"instagram-post",
+				"instagram-story",
+				"X-post",
+				"linkedin-post",
+				"tiktok",
+			];
+		} else if (mode === "REDUCED") {
+			platforms = ["instagram-post", "X-post"];
+		} else if (mode === "THUMBNAIL") {
+			platforms = ["thumbnail"];
+		} else {
+			throw new Error("Quota exceeded - cannot process image");
+		}
 
 		const maxAttempts = 60; // 60 attempts × 2 seconds = 120 seconds max
 		let attempts = 0;
