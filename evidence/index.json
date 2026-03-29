@@ -79,16 +79,16 @@
 			"command": "npx jest output-image.test.js",
 			"output": "evidence/receips/capstone-cloud-infra/output-image-test-pass",
 			"timestamp": "March 28, 2026, 19:42:42 (UTC-07:00)",
-			"commit": "TBD"
+			"commit": "2521564"
 		},
 		{
 			"id": "evidence-010",
-			"claim": "Claim 3: Cost-Aware Processing",
-			"enforcement_point": "lambda/platformImageProcessor/index.mjs handler function with cost-aware processing test",
+			"claim": "Claim 3: Zero Cost Operation",
+			"enforcement_point": "lambda/platformImageProcessor/index.mjs handler function",
 			"command": "run npx jest bulkUploadWithProcessing.test.js --forceExit two times",
 			"output": "evidence/receips/capstone-cloud-infra/aws-zero-cost",
 			"timestamp": "March 28, 2026, 16:22:30 (UTC-07:00)",
-			"commit": "TBD"
+			"commit": "2521564"
 		}
 	]
 }
