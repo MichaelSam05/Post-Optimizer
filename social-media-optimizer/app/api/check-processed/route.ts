@@ -10,11 +10,19 @@ const s3Client = new S3Client({
 	},
 });
 
+// Helper function to get current month in "YYYY-MM" format
+function getCurrentMonth(): string {
+	const now = new Date();
+	const year = now.getFullYear();
+	const month = String(now.getMonth() + 1).padStart(2, "0");
+	return `${year}-${month}`;
+}
+
 export async function GET() {
 	let platforms: string[] = [];
 	let mode;
 	try {
-		mode = await checkQuotaAndSelectMode("test-user", "2026-03");
+		mode = await checkQuotaAndSelectMode("test-user", getCurrentMonth());
 	} catch (error) {
 		return NextResponse.json({ error: "db error" }, { status: 500 });
 	}

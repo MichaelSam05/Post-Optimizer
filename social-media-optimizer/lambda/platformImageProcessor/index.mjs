@@ -1,4 +1,3 @@
-// Copy of lamabda function code hosted on aws
 import {
 	S3Client,
 	GetObjectCommand,
@@ -16,12 +15,21 @@ const s3 = new S3Client({ region: "us-east-2" });
 const dynamoClient = new DynamoDBClient({ region: "us-east-2" });
 const docClient = DynamoDBDocumentClient.from(dynamoClient);
 
+function getCurrentMonth() {
+	const now = new Date();
+	const year = now.getFullYear();
+	const month = String(now.getMonth() + 1).padStart(2, "0");
+	return `${year}-${month}`;
+}
+
 export const handler = async (event) => {
 	const bucket_name = event.Records[0].s3.bucket.name;
 	const bucket_key = event.Records[0].s3.object.key;
 
+	const currentMonth = getCurrentMonth();
+
 	// Determine mode based on DynamoDB quota
-	const mode = await getQuotaMode();
+	const mode = await getQuotaMode(currentMonth);
 
 	if (mode === "REJECT") {
 		return { statusCode: 429, body: "Quota Exceeded" };
@@ -38,7 +46,6 @@ export const handler = async (event) => {
 	);
 
 	const originalImage = await response.Body.transformToByteArray();
-
 	const platformSpec = getImageSizes(mode);
 
 	// Resize and upload each platform size
@@ -50,7 +57,6 @@ export const handler = async (event) => {
 			.jpeg({ quality: platform.quality })
 			.toBuffer();
 
-		// Upload to processed images to S3
 		await s3.send(
 			new PutObjectCommand({
 				Bucket: "processed-image-media-optimizer",
@@ -61,13 +67,13 @@ export const handler = async (event) => {
 		);
 	}
 
-	// Increment the quota after upload
+	// Increment the quota after successful upload
 	await docClient.send(
 		new UpdateCommand({
 			TableName: "qota-tracking",
 			Key: {
 				userID: "test-user",
-				month: "2026-03",
+				month: currentMonth,
 			},
 			UpdateExpression:
 				"SET processCount = if_not_exists(processCount, :zero) + :inc",
@@ -81,17 +87,18 @@ export const handler = async (event) => {
 	return { statusCode: 200, body: "Success" };
 };
 
-async function getQuotaMode() {
-	const params = {
-		TableName: "qota-tracking",
-		Key: {
-			userID: "test-user",
-			month: "2026-03",
-		},
-	};
-
+async function getQuotaMode(month) {
 	try {
-		const response = await docClient.send(new GetCommand(params));
+		const response = await docClient.send(
+			new GetCommand({
+				TableName: "qota-tracking",
+				Key: {
+					userID: "test-user",
+					month: month,
+				},
+			}),
+		);
+
 		const quota = response.Item?.processCount || 0;
 
 		switch (true) {
