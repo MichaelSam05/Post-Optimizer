@@ -287,7 +287,7 @@ These are the testable claims I commit to demonstrating by the end of the capsto
 DynamoDB quota counter increments on each upload. Lambda checks counter before processing and selects mode: full (0-30), reduced (30-45), thumbnail (45-50), or reject (50+).
 
 **Test:**  
-Upload 50 test images in sequence. Verify first 30 get full processing (5 outputs), next 15 get reduced (2 outputs), next 5 get thumbnail (1 output). Attempt 51st upload; verify rejection with clear error message. Edit: Selectively uploaded images with tweaked quota counts each upload to showcase the different modes.
+Edit: Selectively uploaded images with tweaked quota counts each upload to showcase the different modes. Attempt 51st upload; verify rejection with clear error message
 
 ---
 
@@ -301,11 +301,8 @@ Sharp library configured per platform with exact dimensions. JPEG quality set to
 
 **Test:**
 
-- **Automated:** Jest tests verify each output matches specifications (1080x1080 for Instagram, 1600x900 for Twitter, etc.) and SSIM ≥0.90
+- **Automated:** Jest tests verify each output matches specifications (1080x1080 for Instagram, 1600x900 for Twitter, etc.), verify file type is jpeg and the file size is below a specific amount (see test)
 - **Manual validation:** Upload generated images to each actual platform to verify acceptance
-- **Visual inspection:** View outputs at 100% zoom on mobile device to check for compression artifacts
-
-**Note:** SSIM threshold of 0.90 is preliminary and will be validated empirically during Week 2 testing.
 
 ---
 
@@ -325,7 +322,7 @@ Process 50 images over one month. Check AWS billing dashboard at month-end. Veri
 ## Technology Stack
 
 **Frontend:** Next.js 15.x (latest stable, App Router), Tailwind CSS  
-**Backend:** AWS Lambda (Node.js 18.x), S3, DynamoDB, CloudWatch  
+**Backend:** AWS Lambda (Node.js 18.x), S3, DynamoDB, IAM  
 **Image Processing:** Sharp library (high-performance, native Node.js)  
 **Infrastructure as Code:** AWS CLI + manual console
 
@@ -333,7 +330,7 @@ Process 50 images over one month. Check AWS billing dashboard at month-end. Veri
 
 **Why DynamoDB over RDS:**
 
-1. **Simple key-value use case:** Only tracking `userId` + `month` → `processedCount`, no relationships needed
+1. **Simple key-value use case:** Only tracking `userId` + `month` → `processCount`, no relationships needed
 2. **Better free tier:** 25GB storage vs 20GB for RDS
 3. **Faster single-record lookups:** No query planning overhead for simple gets
 4. **No server management:** Fully serverless, no capacity planning

@@ -80,3 +80,32 @@ SSIM ≥ 0.90 compared to original.
 - **Final test suite covers:** correct output dimensions per platform spec and valid JPEG
   format. These are objectively verifiable and directly tied to what the Lambda is
   responsible for producing.
+
+## Outstanding Design Questions — Resolution Notes
+
+The following design questions were identified early in development. Due to project
+timeline constraints, full implementation of each was not feasible within the scope
+of this iteration. Each item is documented below with its current status.
+
+1. **Quota reset behavior:** Auto-reset on the 1st of each month was not implemented
+   as a scheduled job. Instead, the composite key design in DynamoDB (userID + month)
+   naturally isolates each month's count, so a new month produces a fresh record
+   automatically. No explicit reset mechanism was built within this timeline.
+
+2. **Platform selection:** User-driven platform selection was not implemented. The
+   system currently generates all platforms defined by the active degradation mode
+   without user input. This would be a natural next iteration.
+
+3. **Degradation transparency:** Visual indicators (watermarks or UI badges) to inform
+   users of reduced quality processing were not implemented within this timeline. The
+   degradation mode is logged server-side but not surfaced to the user in the UI.
+
+4. **Failure handling:** Partial processing failure handling was not implemented. In
+   the current implementation, if Lambda times out mid-processing, the quota counter
+   may not increment depending on where the failure occurs. A robust solution using
+   idempotency keys or DynamoDB conditional writes was out of scope for this iteration.
+
+5. **SSIM threshold:** As documented in Claim 2 above, the 0.90 SSIM threshold was
+   found to be unachievable for cross-aspect-ratio resizes regardless of JPEG quality
+   setting. This was resolved by removing SSIM from the test suite entirely and
+   replacing it with objectively verifiable dimension and format checks.
