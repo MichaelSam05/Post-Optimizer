@@ -61,6 +61,33 @@
 			"command": "npx jest bulk-upload.test.js --forceExit",
 			"output": "evidence/receips/capstone-cloud-infra/Bulk-upload-passing",
 			"timestamp": "March 28, 2026, 17:52:12 (UTC-07:00)",
+			"commit": "0f993cc"
+		},
+		{
+			"id": "evidence-008",
+			"claim": "Claim 1: Resource-Constrained Degradation - Quota checking enforces degradation modes",
+			"enforcement_point": "lambda/platformImageProcessor/index.mjs handler function with bulk upload test",
+			"command": "npx jest bulkUploadWithProcessing.test.js --forceExit",
+			"output": "evidence/receips/capstone-cloud-infra/FULL-Quota-Images, evidence/receips/capstone-cloud-infra/REDUCED-Quota-Images evidence/receips/capstone-cloud-infra/THUMBNAIL-Quota-Images",
+			"timestamp": "March 25, 2026, 14:40:17 (UTC-07:00)",
+			"commit": "99dae5e"
+		},
+		{
+			"id": "evidence-009",
+			"claim": "Claim 2: Platform-Specific Optimization",
+			"enforcement_point": "lambda/platformImageProcessor/index.mjs handler function with output image test (ssim not tested)",
+			"command": "npx jest output-image.test.js",
+			"output": "evidence/receips/capstone-cloud-infra/output-image-test-pass",
+			"timestamp": "March 28, 2026, 19:42:42 (UTC-07:00)",
+			"commit": "TBD"
+		},
+		{
+			"id": "evidence-010",
+			"claim": "Claim 3: Cost-Aware Processing",
+			"enforcement_point": "lambda/platformImageProcessor/index.mjs handler function with cost-aware processing test",
+			"command": "run npx jest bulkUploadWithProcessing.test.js --forceExit two times",
+			"output": "evidence/receips/capstone-cloud-infra/aws-zero-cost",
+			"timestamp": "March 28, 2026, 16:22:30 (UTC-07:00)",
 			"commit": "TBD"
 		}
 	]

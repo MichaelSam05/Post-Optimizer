@@ -287,7 +287,7 @@ These are the testable claims I commit to demonstrating by the end of the capsto
 DynamoDB quota counter increments on each upload. Lambda checks counter before processing and selects mode: full (0-30), reduced (30-45), thumbnail (45-50), or reject (50+).
 
 **Test:**  
-Upload 50 test images in sequence. Verify first 30 get full processing (5 outputs), next 15 get reduced (2 outputs), next 5 get thumbnail (1 output). Attempt 51st upload; verify rejection with clear error message.
+Upload 50 test images in sequence. Verify first 30 get full processing (5 outputs), next 15 get reduced (2 outputs), next 5 get thumbnail (1 output). Attempt 51st upload; verify rejection with clear error message. Edit: Selectively uploaded images with tweaked quota counts each upload to showcase the different modes.
 
 ---
 
