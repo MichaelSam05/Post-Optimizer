@@ -303,7 +303,7 @@ npx jest bulkUploadWithProcessing.test.js --forceExit  # run twice
 - S3 event triggers reliably invoke Lambda (AWS-managed, highly available)
 - DynamoDB quota counter increments consistently
 - Sharp image processing is deterministic — same input always produces same output dimensions/format
-- Lifecycle policies on s3 bucketsreliably clean up old data after 5 days (post code freeze implementation) Evidence Locations: `evidence/receipts/capstone-cloud-infra/original-life-cycle-policy` and `evidence/receipts/capstone-cloud-infra/processed-life-cycle-policy` commit: TBD
+- Lifecycle policies on s3 bucketsreliably clean up old data after 5 days (post code freeze implementation) Evidence Locations: `evidence/receipts/capstone-cloud-infra/original-life-cycle-policy` and `evidence/receipts/capstone-cloud-infra/processed-life-cycle-policy` commit: `cea7bf0` (April 9, 2026)
 
 **Known Gaps:**
 
@@ -436,7 +436,7 @@ Future iterations should iterate on _depth_ in underexplored areas (multi-user, 
 
 **Code Repository:**
 
-- [msam05](c:\Users\MICHA\msam05) (frozen at commit `2521564`)
+- [msam05](https://github.students.cs.ubc.ca/CPSC436C-2025W-T2/msam05) (frozen at commit `2521564`)
 
 **Key Documentation:**
 
@@ -449,7 +449,7 @@ Future iterations should iterate on _depth_ in underexplored areas (multi-user, 
 
 **AI Tools Used:**
 
-- GitHub Copilot (Claude Haiku 4.5) — During difficult points in development for code generation, debugging, and documentation
+- GitHub Copilot (Claude Haiku 4.5) — During difficult points in development for code generation, debugging, and documentation with human review and editing.
 
 **Commit History:**
 
